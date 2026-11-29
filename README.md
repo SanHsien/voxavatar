@@ -129,3 +129,7 @@ VoxAvatar 衍生自 [`xikhar/persona`](https://github.com/xikhar/persona)，並�
 ## 授權
 
 程式碼採 [MIT License](LICENSE)。第三方 VRM、VRMA、圖片與其他資產各自受原始授權約束，不會因被 VoxAvatar 匯入或打包而自動變成 MIT。
+
+---
+
+[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/SanHsien)

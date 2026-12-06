@@ -17,6 +17,7 @@
 [![CodeQL](https://github.com/SanHsien/voxavatar/actions/workflows/codeql.yml/badge.svg)](https://github.com/SanHsien/voxavatar/actions/workflows/codeql.yml)
 [![Platform: Windows 10/11](https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D4.svg?logo=windows11&logoColor=white)](#系統需求)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Support-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/SanHsien)
 
 **VoxAvatar** 是 Windows-only、local-first 的 VRM 桌面角色。它監聽你指定應用程式的**播放輸出音量**，讓角色跟著 AI 助理的聲音做口型與 Speaking 動作；Codex 或其他相容 Agent 也能透過本機 MCP 控制角色動作、視窗、狀態與訊息氣泡。
 

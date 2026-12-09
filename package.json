@@ -26,7 +26,8 @@
     "electron@45.2.3": true
   },
   "overrides": {
-    "@electron/get": "5.1.0"
+    "@electron/get": "5.1.0",
+    "tar": "^8.0.2"
   },
   "main": "electron/main.cjs",
   "type": "module",

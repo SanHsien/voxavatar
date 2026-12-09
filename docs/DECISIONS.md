@@ -734,3 +734,10 @@ helper 的打包位置維持 `resources/native/win32/voxavatar-audio-listener.ex
   - userData：`settings.json`、`Preferences`、`Local State` 雜湊與測試前相同；只有 Chromium 自己的 `DIPS` 資料庫因為 app 啟動過而改變。
 - **未驗**：要求結束之後，app 是自己結束的還是在第 10 秒被強制關閉的，這次的紀錄分不出來（兩種情況最後都會完成移除）。互動模式的對話框、「所有使用者」安裝、180 秒逾時那條路都沒有實跑。
 - **安裝狀態**：測試結束時安裝的是上述候選檔（1.0.7），app 未執行。
+
+## 2026-12-09 Dependabot 告警：tar 以 overrides 升到 8.x
+
+- **告警**：tar（#36–#45，8 高 1 中）全來自開發期依賴鏈 `electron-builder → app-builder-lib → @electron/rebuild → node-gyp 12.4.0 → tar 7.5.22`，修補版本是 7.5.24／8.0.0，而 7.x 線上沒有涵蓋全部告警的版本。
+- **決定**：`package.json` 的 `overrides` 加 `"tar": "^8.0.2"`，鎖檔重新產生後解析為 tar 8.1.5（需要 Node >=22，本專案 engines 已是 `^24.15.0 || >=26`）。node-gyp 13.x 本身就依賴 `tar ^8.0.2`，所以這是上游自己的方向。
+- **驗證**：`npm run lint`、`docs:check`、`npm test`（161 項 renderer 與全部 node 測試）通過。tar 只在打包時 node-gyp 重建原生模組用，測試不經過它；打包本身這次沒有重跑。
+- **未處理**：minimatch #30（中、dev 期 DoS，要求 >=11.0.1）。eslint 10 與 typescript-eslint 綁 minimatch 10.x，強制升 11 會跨主版本，風險大於收益；它只吃我們自己寫的 glob，保留開啟。

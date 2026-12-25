@@ -741,3 +741,9 @@ helper 的打包位置維持 `resources/native/win32/voxavatar-audio-listener.ex
 - **決定**：`package.json` 的 `overrides` 加 `"tar": "^8.0.2"`，鎖檔重新產生後解析為 tar 8.1.5（需要 Node >=22，本專案 engines 已是 `^24.15.0 || >=26`）。node-gyp 13.x 本身就依賴 `tar ^8.0.2`，所以這是上游自己的方向。
 - **驗證**：`npm run lint`、`docs:check`、`npm test`（161 項 renderer 與全部 node 測試）通過。tar 只在打包時 node-gyp 重建原生模組用，測試不經過它；打包本身這次沒有重跑。
 - **未處理**：minimatch #30（中、dev 期 DoS，要求 >=11.0.1）。eslint 10 與 typescript-eslint 綁 minimatch 10.x，強制升 11 會跨主版本，風險大於收益；它只吃我們自己寫的 glob，保留開啟。
+
+## 2026-12-26 上游 PR #74、#75 與 issue #73
+
+- **#73／#74（行程清單在 Big5 等代碼頁讀不出來）**：本 fork 已有同樣的修正，不需移植。`electron/process-discovery.cjs` 在查詢前設定不帶 BOM 的 UTF-8 輸出；上游用的 `[System.Text.Encoding]::UTF8` 會帶 BOM，所以保留本 fork 的寫法。
+- **#75（更新有警示的正式依賴）**：只改上游的 `package-lock.json`。本 fork 的鎖檔由自己的 Dependabot 與 `deps:freshness` 處理，不採用。
+- 水位：commit `ffd5cb0` 不變（上游 `main` 沒有新提交）；PR 72 → 75；issue 67 → 73。

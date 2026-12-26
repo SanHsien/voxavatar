@@ -27,6 +27,8 @@
   },
   "overrides": {
     "@electron/get": "5.1.0",
+    "minimatch@^9.0.3": "^11.0.27",
+    "minimatch@^10.2.5": "^11.0.27",
     "tar": "^8.0.2"
   },
   "main": "electron/main.cjs",

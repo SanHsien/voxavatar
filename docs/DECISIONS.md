@@ -747,3 +747,11 @@ helper 的打包位置維持 `resources/native/win32/voxavatar-audio-listener.ex
 - **#73／#74（行程清單在 Big5 等代碼頁讀不出來）**：本 fork 已有同樣的修正，不需移植。`electron/process-discovery.cjs` 在查詢前設定不帶 BOM 的 UTF-8 輸出；上游用的 `[System.Text.Encoding]::UTF8` 會帶 BOM，所以保留本 fork 的寫法。
 - **#75（更新有警示的正式依賴）**：只改上游的 `package-lock.json`。本 fork 的鎖檔由自己的 Dependabot 與 `deps:freshness` 處理，不採用。
 - 水位：commit `ffd5cb0` 不變（上游 `main` 沒有新提交）；PR 72 → 75；issue 67 → 73。
+
+## 2026-12-26：`minimatch` 警示修正（取代先前的延後）
+
+`overrides` 只把 `minimatch` 9.x（`@electron/universal`）與 10.x（`app-builder-lib`）換成 11.0.27。3.x、5.x 不在公告範圍（GHSA-g3hv-75wg-m249 是 7.0.0 以上），也不相容，所以不動；2026-11-04 失敗是因為連 3.x 一起換。
+
+- 這兩個使用者只用 `minimatch`、`Minimatch` 兩個具名匯出，11 版都還有。
+- `npm run check` 通過（412＋161 項）；`electron-builder --win --dir` 實際打包成功。
+- 什麼時候移除：`electron-builder` 自己改用 `minimatch` 11。

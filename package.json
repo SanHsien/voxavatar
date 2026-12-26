@@ -23,13 +23,16 @@
     "@swc/core@1.16.2": true,
     "electron-winstaller@5.4.0": true,
     "fsevents@2.3.3": true,
-    "electron@45.8.1": true
+    "electron@45.8.2": true
   },
   "overrides": {
     "@electron/get": "5.1.0",
     "minimatch@^9.0.3": "^11.0.27",
     "minimatch@^10.2.5": "^11.0.27",
-    "tar": "^8.0.2"
+    "tar": "^8.0.2",
+    "app-builder-lib": {
+      "semver@^7.0.0": "^7.8.6"
+    }
   },
   "main": "electron/main.cjs",
   "type": "module",
@@ -82,7 +85,7 @@
     "@vitejs/plugin-react-swc": "^4.2.2",
     "concurrently": "^10.1.0",
     "cross-env": "^10.1.0",
-    "electron": "^45.8.1",
+    "electron": "^45.8.2",
     "electron-builder": "^26.18.1",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.0.1",
@@ -147,7 +150,7 @@
     }
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.1",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "zod": "^4.6.7"
   }
 }

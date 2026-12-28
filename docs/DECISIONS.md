@@ -4,6 +4,16 @@
 
 本檔只保留仍影響實作的取捨，不重述版本歷史、操作步驟或路線圖。歷史見 [`CHANGELOG.md`](../CHANGELOG.md)，未來工作與現況見 [`ROADMAP.md`](../ROADMAP.md)，具體發行流程見 [`RELEASING.md`](RELEASING.md)。
 
+## 2026-12-28：three r187 未經桌面實測就進了 main，補上攔截
+
+`three` 0.187.0 因為沒有在 Windows 桌面實跑過而記為延後，但延後清單只影響新鮮度報告，擋不住 Dependabot。2026-11-16 的 #66 整組升級檢查全綠，就把它帶進 main。
+
+**決定**：保留 0.187.0，不直接退版：CI 與單元測試到現在都通過，已發布的 v1.0.7 也不含它。下一次發版前必須做桌面實測，不過就退回 0.186.1（見 `ROADMAP.md`）。`dependabot.yml` 加上 `three`、`@types/three` 0.188 以上不提升級。
+
+**沒有驗證**：r187 在實機上的 VRM 載入、動作播放、口型與顏色。
+
+**同時整理**：移除已完成的 `electron`、`jsdom` 延後紀錄，其餘對到目前版本。
+
 ## 2026-11-15：Electron 升到 45.2.3，冷卻期滿的四個開發依賴一併升級（Dependabot #63）
 
 **決定**：`electron` 45.2.1→45.2.3、`concurrently` 10.0.6→10.0.7、`globals` 17.13.0→17.14.0、`vite` 8.3.5→8.3.6、`vitest` 5.0.5→5.1.0，`allowScripts` 的 `electron@` 鍵同步改為 `45.2.3`。五者的發布時間都已滿 7 天。#63 同一組裡的 `three`／`@types/three` 0.187.0 不升：延後理由不是冷卻，而是 r187 尚未在 Windows 桌面實跑（見 `.github/dependency-deferrals.json` 與 `ROADMAP.md`）。

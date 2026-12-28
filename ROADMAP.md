@@ -15,6 +15,7 @@ VoxAvatar：Windows-only、local-first 的 VRM 桌面角色，口型由語音輸
 ## 中期：等條件成立再做
 | 項目 | 觸發條件 | 驗收方式 | 建議執行者 | 證據 |
 | --- | --- | --- | --- | --- |
+| 桌面實測 `three` r187 | 下一次發版前（已在 main，未發布；v1.0.7 不含） | 在 Windows 桌面載入 VRM、播 VRMA、看口型與顏色，比對效能基準；不過就退回 0.186.1 | 小克 | `docs/DECISIONS.md` 2026-12-28 |
 | 發佈下一版（v1.0.8 或維護者另訂） | 近期的 Electron 45 實機驗收通過 | 依 `docs/RELEASING.md`：`package.json` 版號與 tag 一致；Release workflow success；下載的 installer 與 `SHA256SUMS.txt` 核對 GitHub digest、本機 SHA-256、檔案大小與 PE Certificate Table；新增 `docs/release-evidence/v<版本>/`；`CHANGELOG.md` 與 README 的版本提及同步（`npm run docs:check` 會檢查） | 維護者 | `package.json:3`（1.0.7）；`gh release list -R SanHsien/voxavatar`；`docs/RELEASING.md:60-67,140-147` |
 | 補完實機矩陣：實際系統縮放 100%／150%、執行中切換縮放與多螢幕 DPI、30% 角色尺寸、鍵盤操作、Idle 長跑與切換模型的記憶體基準、待機／說話洗牌輪播整輪可觀察的 clip ID | 維護者有一段完整的 Windows 桌面時間，且 Electron 45 實機驗收已完成 | 每項在 `docs/release-evidence/<版本>/windows-smoke.md` 有結果、截圖或量測值；洗牌輪播以可觀察的 clip ID 證明整輪不重複；無法驗證者明寫「未驗」與原因，不虛構完成 | 維護者 | `npm run baseline:startup`（`scripts/startup-baseline.cjs:123,133`，明寫不含 GUI 冷啟動、Idle、記憶體）；`docs/release-evidence/v1.0.7/windows-smoke.md`；`docs/CHARACTER_BEHAVIOR.md:157` |
 | 安裝包簽署與 SmartScreen／publisher 驗收 | 維護者取得 code signing 憑證。維護者不付費購買；免費的 SignPath Foundation 開源計畫 2026-11-14 盤點不符條件、決定暫不申請（`docs/DECISIONS.md`「2026-11-14：暫不申請 SignPath Foundation 免費簽章」），條件改變再重評 | 正式資產 Authenticode 簽章有效、publisher 正確；SmartScreen 行為與升級路徑記入 `docs/release-evidence/`；`npm run evidence:verify` 與 README／SECURITY／About 的「未簽署」標示同步改寫 | 維護者 | `docs/release-evidence/v1.0.7/manifest.json`（正式資產 `NotSigned`）；`docs/RELEASING.md` |
@@ -28,8 +29,7 @@ VoxAvatar：Windows-only、local-first 的 VRM 桌面角色，口型由語音輸
 | VRoid Hub 帳號整合、macOS／Linux 發行、散布未確認授權的 VRM／VRMA、整包併入上游的大型子系統（Kimodo #70、動畫排程器 #23、TypeScript 遷移 #51） | 牴觸 local-first 與 Windows-only，或授權不明，或與本 fork 已驗證的實作重複（`docs/DECISIONS.md` §1 逐項判定） | 上游變更縮小到可個別評估，或維護者改變範圍；先讀 `docs/DECISIONS.md` 對應列 |
 | 升級 `typescript` 到 7 | `typescript-eslint` 8.72.1 的 peer 範圍（`<6.1.0`）不含 TypeScript 7，升了 lint 會壞 | `typescript-eslint` 支援 TypeScript 7（`.github/dependency-deferrals.json` 會在版本變動時自動重新提醒） |
 | 升級 `@types/node` 到 26 | CI 以 Node 24 建置，Node 26 型別可能暴露建置 runtime 沒有的 API | CI 與支援的 runtime 升到 Node 26 |
-| 升級 `three` 到 0.187 及 `@types/three` | three r187（2026-10-30）的 release notes 列有移除 r177 起的棄用程式碼、以 cube render target 取代 PMREMGenerator 的 CubeUV atlas、修正色彩空間轉換矩陣順序（<https://github.com/mrdoob/three.js/releases/tag/r187>；遷移指南 <https://github.com/mrdoob/three.js/wiki/Migration-Guide#186--187>），尚未在 Windows 桌面對 VRM 載入、VRMA 播放、口型與效能基準實跑；`@types/three` 須與安裝的 three 同步 | Windows 桌面實跑 VRM 載入、VRMA 播放、口型與效能基準後記錄結果（`.github/dependency-deferrals.json` 會在版本變動時自動重新提醒） |
-| 升級 `jsdom` 到 31 | jsdom 31.0.0 是主要版本，2026-11-05 發布，仍在 7 天發布冷卻內，尚未對本 repo 的 Vitest renderer 測試實跑 | 冷卻到期（2026-11-12）後升級並實跑 `npm run check`，無回歸才落地（`.github/dependency-deferrals.json` 會在版本變動時自動重新提醒） |
+| 升級 `three` 與 `@types/three` 到 0.188 | 每一版都可能改變 VRM 的畫面，CI 看不到；Dependabot 已設定不提這個升級 | 先完成上面的 r187 桌面實測，再用同一套步驟驗 r188 |
 
 ## 維護方式
 fork 追蹤 `xikhar/persona`：Upstream check 每週一 11:07（Asia/Taipei）比對 `scripts/upstream-baseline.json` 的 `reviewedThrough`，有新項目才開 issue；逐項判定為採用、不合併、已涵蓋、範圍外或待評估並寫進 `docs/DECISIONS.md` §1，推進水位。failure 代表上游有未審項目，不是工具壞。Dependabot 週更；判斷過暫不升的套件記在 `.github/dependency-deferrals.json`，綁定當時版本、版本變動自動失效；升 Electron 時務必同步改 `allowScripts` 的鍵。查現況：`gh issue list -R SanHsien/voxavatar`、`gh api repos/SanHsien/voxavatar/dependabot/alerts?state=open`、`gh run list -R SanHsien/voxavatar -b main -L 8`。

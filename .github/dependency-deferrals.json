@@ -1,40 +1,28 @@
 {
   "@types/node": {
-    "deferredLatest": "26.6.6",
-    "reviewed": "2026-11-08",
+    "deferredLatest": "26.6.12",
+    "reviewed": "2026-12-28",
     "reason": "CI builds with Node 24, so the installed types stay on the Node 24 line. Node 26 declarations could expose APIs missing from that build runtime. Revisit when CI and the supported runtime move to Node 26."
   },
   "@types/three": {
-    "deferredLatest": "0.187.0",
-    "reviewed": "2026-11-08",
-    "reason": "@types/three 0.187.0 describes three r187. The installed three is 0.186.1, so the types stay on 0.186.x and move together with three."
-  },
-  "electron": {
-    "deferredLatest": "45.3.2",
-    "reviewed": "2026-11-15",
-    "cooldownUntil": "2026-11-20T13:26:20Z",
-    "reason": "electron 45.3.2 was published 2026-11-13T13:26:20Z, so the seven day release cooldown ends 2026-11-20T13:26:20Z. 45.2.3 (2026-11-04) is the newest 45.x release older than seven days and is installed; 45.3.0 (2026-11-10) is eligible from 2026-11-17 and 45.3.1 (2026-11-12) from 2026-11-19. When electron moves, diff install.js and the dependencies against the installed version and change the allowScripts key in package.json in the same commit."
-  },
-  "jsdom": {
-    "deferredLatest": "31.0.0",
-    "reviewed": "2026-11-08",
-    "cooldownUntil": "2026-11-12T12:15:08Z",
-    "reason": "jsdom 31.0.0 is a major release published 2026-11-05T12:15:08Z, inside the seven day release cooldown that ends 2026-11-12T12:15:08Z. Re-evaluate after that time by upgrading and running npm run check; land it only if there is no regression in the Vitest renderer tests."
+    "deferredLatest": "0.188.0",
+    "reviewed": "2026-12-28",
+    "reason": "@types/three 0.188.0 describes three r188. The installed three is 0.187.0, so the types stay on 0.187.x and move together with three."
   },
   "three": {
-    "deferredLatest": "0.187.0",
-    "reviewed": "2026-11-08",
-    "reason": "three r187 (published 2026-10-30) removes code deprecated in r177, replaces the PMREMGenerator CubeUV atlas with cube render targets and fixes the order of the color space conversion matrix (release notes https://github.com/mrdoob/three.js/releases/tag/r187, migration guide https://github.com/mrdoob/three.js/wiki/Migration-Guide#186--187). None of it has been run against VRM loading, VRMA playback, lip-sync or the performance baseline on a Windows desktop; revisit after that run."
+    "deferredLatest": "0.188.0",
+    "reviewed": "2026-12-28",
+    "reason": "three r188 was published 2026-12-21T05:03:45Z. Rendering changes in three have not been run against VRM loading, VRMA playback, lip-sync or the performance baseline on a Windows desktop; r187 stays installed until that run."
   },
   "typescript": {
-    "deferredLatest": "7.0.2",
-    "reviewed": "2026-10-03",
-    "reason": "typescript-eslint 8.72.1 still requires TypeScript >=4.8.4 <6.1.0. TypeScript 7.0.2 is outside that peer range and breaks linting; keep TypeScript 6.0.3 until typescript-eslint supports 7."
+    "deferredLatest": "7.1.2",
+    "reviewed": "2026-12-28",
+    "reason": "typescript-eslint 8.77.0 still requires TypeScript >=4.8.4 <6.1.0. TypeScript 7.1.2 is outside that peer range and breaks linting; keep TypeScript 6.0.3 until typescript-eslint supports 7."
   },
   "vite": {
-    "deferredLatest": "8.3.8",
-    "reviewed": "2026-11-15",
-    "cooldownUntil": "2026-11-18T02:49:46Z",
-    "reason": "vite 8.3.8 was published 2026-11-11T02:49:46Z, so the seven day release cooldown ends 2026-11-18T02:49:46Z. 8.3.6 (2026-11-05) is the newest release older than seven days and is installed; 8.3.7 (2026-11-09) is eligible from 2026-11-16."
+    "deferredLatest": "8.4.6",
+    "reviewed": "2026-12-28",
+    "cooldownUntil": "2026-12-31T05:15:29Z",
+    "reason": "vite 8.4.6 was published 2026-12-24T05:15:29Z, so the seven day release cooldown ends 2026-12-31T05:15:29Z. 8.4.4 is installed."
   }
 }

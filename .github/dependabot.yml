@@ -34,6 +34,12 @@ updates:
       # supports TypeScript 7. The exact versions are in dependency-deferrals.json.
       - dependency-name: typescript
         versions: [">=7"]
+      # Every three release may change VRM rendering, which CI cannot see. r187
+      # slipped in through a green grouped PR (#66) despite its deferral.
+      - dependency-name: three
+        versions: [">=0.188"]
+      - dependency-name: "@types/three"
+        versions: [">=0.188"]
   - package-ecosystem: github-actions
     directory: /
     schedule:

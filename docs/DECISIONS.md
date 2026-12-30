@@ -6,6 +6,12 @@
 
 ## 2026-12-30 Windows 打包依賴與實機驗收範圍
 
+**最新候選檔來自 `cb546b2281`。** GitHub 的 [tar 公告](https://github.com/advisories/GHSA-q375-c72j-q2hj) 與 [minimatch 公告](https://github.com/advisories/GHSA-p9q2-3w37-w9wr) 涵蓋上一份鎖檔的四筆版本，當時 `npm audit` 沒有列出這兩項。覆核時需同時比對 Dependabot。保留現有版本範圍，只更新 `tar` 8.1.12 至 8.2.3，並將 ESLint 與 TypeScript 工具使用的三個 `minimatch` 11.0.10 或 11.0.13 對齊已有的 11.0.27。沒有改動 Electron、應用程式版本或安裝設定。
+
+乾淨安裝後，14 項安裝與發行相關測試通過。完整檢查另跑 412 項 Node、161 項 renderer 測試，全部通過。發行資產、原生 helper 自測及 Windows x64 NSIS 建置均成功。未簽署候選檔共 191,439,192 bytes，SHA-256 為 `b8fcd46c12f7467c0d44bcb31d99a73b648724f2e6edee031e8b3a469ef35d0e`。75 個檔案與建置輸出逐檔相符，更新清單的 SHA-512 和 9,163 個分塊摘要也均相符。未執行安裝、更新或對外發行。
+
+### 同日第一份候選檔的比對基準
+
 `23605b998a` 延續既有 `tar: ^8.0.2` 覆寫。用鎖檔原本的 8.1.5 跑 `npm audit` 時，7 筆結果都在打包工具的同一條依賴鏈。只更新 `node_modules/tar` 的版本、下載位置與完整性值到 8.1.12，保留 Electron 45.8.2 和 electron-builder 26.18.1。新鎖檔乾淨安裝後，`npm audit` 回報 0 筆。
 
 `npm run check` 通過 412 項 Node 與 161 項 renderer 測試，另通過 `npm run assets:release`、原生 helper 自測與 `npm run dist:windows`。本機 x64 NSIS 候選檔 `VoxAvatar-1.0.7-windows-x64-setup.exe` 共 191,439,192 bytes，SHA-256 為 `44cdbd36373703fda98b91994a8f089b51637a36e8a0f035ab8639655bfb2951`。PE 檢查工具和 PowerShell 都回報 `NotSigned`。

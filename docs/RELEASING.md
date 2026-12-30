@@ -122,6 +122,21 @@ Get-AuthenticodeSignature .\VoxAvatar-*-windows-x64-setup.exe
 - [ ] `voxavatar://show`、`hide`、`toggle` 的 protocol 註冊與移除符合預期。
 - [ ] 已簽署版本顯示正確 publisher，並記錄 SmartScreen 結果。
 
+### 在拋棄式 Windows runner 驗收安裝程式
+
+從可信的 `main` 手動執行既有的 CI，或由可使用 GitHub Actions 的維護者執行下列指令。
+
+```powershell
+gh workflow run ci.yml --repo SanHsien/voxavatar --ref main
+```
+
+開啟該次執行，核對提交並展開 `Package and exercise the installed Windows application` 步驟。一般 push 和 PR 會略過這一步。手動執行才會在 GitHub 託管的 Windows runner 就地建置、安裝並移除未簽署的測試版。它不發佈檔案或建立 tag。不要在個人電腦上執行測試腳本。
+
+- 先確認無既有安裝、設定、通訊協定和執行中的程式，再檢查安裝的三個檔案雜湊、卸載資訊、啟動前後的 URI 註冊，以及 `/health` 的 loopback 位址和程序。
+- 透過 MCP 核對六個工具、模型設定和動作目錄。依序送出 `show`、`hide`、`toggle`，讀回每次的視窗狀態。測試不傳訊息、不擷取音訊或畫面。
+- 核對程式關閉及執行中的同版本靜默覆蓋安裝、預設與含空白路徑的移除、測試資料保留，以及第三方加參數的 protocol 註冊不會被誤刪。移除結果依檔案、登錄和程序的最終狀態判斷。
+- 若失敗，從最後通過的 `PASS` 訊息定位步驟。保留該次提交、run 網址與安裝檔 SHA-256，修復後在全新的 runner 驗證。桌面版的互動安裝、跨版本升級、實體音效、DPI、SmartScreen、系統匣與實際畫面仍按下方清單驗收。
+
 ### Protocol 移除與升級重驗
 
 使用包含 `build/installer.nsh` 修正的新建安裝檔，記錄 SHA-256；不能沿用原候選檔。

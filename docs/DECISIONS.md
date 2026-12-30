@@ -6,7 +6,14 @@
 
 ## 2026-12-30 Windows 打包依賴與實機驗收範圍
 
-**最新候選檔來自 `cb546b2281`。** GitHub 的 [tar 公告](https://github.com/advisories/GHSA-q375-c72j-q2hj) 與 [minimatch 公告](https://github.com/advisories/GHSA-p9q2-3w37-w9wr) 涵蓋上一份鎖檔的四筆版本，當時 `npm audit` 沒有列出這兩項。覆核時需同時比對 Dependabot。保留現有版本範圍，只更新 `tar` 8.1.12 至 8.2.3，並將 ESLint 與 TypeScript 工具使用的三個 `minimatch` 11.0.10 或 11.0.13 對齊已有的 11.0.27。沒有改動 Electron、應用程式版本或安裝設定。
+**安裝版自動驗收。** 2026-12-30 在 `5c068f1ecf` 新增限手動觸發的 Windows 驗收。[GitHub 託管的 Windows 主機](https://github.com/SanHsien/voxavatar/actions/runs/52676123931/job/163018737372) 從該提交另行建置未簽署的 x64 安裝檔，SHA-256 為 `78c2b9d889237609cb2150f6b900f0c9380d1a61219380b34cbe80eb94ccefe5`。下列項目通過。
+
+- 靜默安裝後比對程式檔、登錄與 loopback 行程歸屬，檢查健康狀態、6 個 MCP 工具、模型和 12 個動作。實際呼叫 `show`、`hide`、`toggle`，逐次讀回視窗狀態。
+- 同版本在程式關閉與執行時均可覆裝，執行中可移除。另驗含空格的安裝路徑。移除後確認目錄、捷徑與移除登錄已清除，測試用資料保留，其他程式接手的協定登錄也保留。
+
+實體滑鼠、音訊、DPI、正式版升級與 SmartScreen 仍由[發行驗收](RELEASING.md)處理。這次未上傳安裝檔，未動用維護者電腦的安裝或個人設定。
+
+**本機候選檔來自 `cb546b2281`。** GitHub 的 [tar 公告](https://github.com/advisories/GHSA-q375-c72j-q2hj) 與 [minimatch 公告](https://github.com/advisories/GHSA-p9q2-3w37-w9wr) 涵蓋上一份鎖檔的四筆版本，當時 `npm audit` 沒有列出這兩項。覆核時需同時比對 Dependabot。保留現有版本範圍，只更新 `tar` 8.1.12 至 8.2.3，並將 ESLint 與 TypeScript 工具使用的三個 `minimatch` 11.0.10 或 11.0.13 對齊已有的 11.0.27。沒有改動 Electron、應用程式版本或安裝設定。
 
 乾淨安裝後，14 項安裝與發行相關測試通過。完整檢查另跑 412 項 Node、161 項 renderer 測試，全部通過。發行資產、原生 helper 自測及 Windows x64 NSIS 建置均成功。未簽署候選檔共 191,439,192 bytes，SHA-256 為 `b8fcd46c12f7467c0d44bcb31d99a73b648724f2e6edee031e8b3a469ef35d0e`。75 個檔案與建置輸出逐檔相符，更新清單的 SHA-512 和 9,163 個分塊摘要也均相符。未執行安裝、更新或對外發行。
 

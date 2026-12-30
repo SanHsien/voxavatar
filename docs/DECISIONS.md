@@ -10,6 +10,8 @@
 
 `npm run check` 通過 412 項 Node 與 161 項 renderer 測試，另通過 `npm run assets:release`、原生 helper 自測與 `npm run dist:windows`。本機 x64 NSIS 候選檔 `VoxAvatar-1.0.7-windows-x64-setup.exe` 共 191,439,192 bytes，SHA-256 為 `44cdbd36373703fda98b91994a8f089b51637a36e8a0f035ab8639655bfb2951`。PE 檢查工具和 PowerShell 都回報 `NotSigned`。
 
+同日補驗 `23605b998a` 的本機候選檔。使用 7-Zip 唯讀取出安裝檔中的 `app-64.7z`，逐檔核對 `release/win-unpacked` 的相對路徑、大小及 SHA-256。共 75 個檔案、486,186,681 bytes，無差異、遺漏或額外檔案，涵蓋主程式、`app.asar` 及音訊 helper。另核對 `latest.yml` 的兩處 SHA-512 與檔案大小，逐段比對 `.blockmap` 的 9,163 個 BLAKE2b 摘要，剛好涵蓋完整安裝檔。全程未執行安裝程式，這項驗證不涵蓋程式簽章或安裝後的桌面操作。
+
 這是本機驗收用的未簽署建置，與已發行的 v1.0.7 是不同檔案。未安裝、未上傳。正式發版時仍要對當次產物依 [Windows 實機驗收](RELEASING.md) 確認安裝與升級、系統匣、桌面互動、音效和移除流程。
 
 ## 2026-12-28：three r187 未經桌面實測就進了 main，補上攔截

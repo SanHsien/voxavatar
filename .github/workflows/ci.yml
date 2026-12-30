@@ -10,6 +10,11 @@ on:
       - docs/DEVELOPMENT.md
   pull_request:
   workflow_dispatch:
+    inputs:
+      upgrade_v107:
+        description: "Upgrade the official v1.0.7 installation instead of testing a fresh install"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -66,10 +71,11 @@ jobs:
         shell: pwsh
         timeout-minutes: 20
         env:
+          VOX_TEST_UPGRADE: ${{ inputs.upgrade_v107 }}
           VOX_SMOKE_RUNNER: ${{ runner.environment }}
         run: |
           npm run assets:release
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           & .\node_modules\.bin\electron-builder.cmd --win nsis --publish never
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          .\scripts\check-installed-windows.ps1
+          .\scripts\check-installed-windows.ps1 -FromRelease:($env:VOX_TEST_UPGRADE -eq 'true')

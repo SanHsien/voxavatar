@@ -109,7 +109,7 @@ npm run check
 
 `npm run check` 會執行 lint、Markdown 檢查、Node／renderer tests、資產契約、dependency audit 與 production build。修改 C++ listener 或 Windows installer 時，再依 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) 與 [docs/RELEASING.md](docs/RELEASING.md) 執行原生與發行驗證。
 
-維護者可用 `gh workflow run ci.yml --repo SanHsien/voxavatar --ref main` 在拋棄式 Windows runner 驗證安裝、MCP、通訊協定與移除。此工作不會發行版本，詳見[發行驗收](docs/RELEASING.md)。
+維護者可用 `gh workflow run ci.yml --repo SanHsien/voxavatar --ref main` 在拋棄式 Windows runner 驗證安裝、MCP、通訊協定與移除。此工作不會發行版本，詳見[發行驗收](docs/RELEASING.md)。加上 `-f upgrade_v107=true` 可另測從正式 v1.0.7 覆裝，核對自訂動作、匯入模型與設定是否保留。
 
 ## 文件
 

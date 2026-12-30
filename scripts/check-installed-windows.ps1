@@ -1,7 +1,7 @@
 #Requires -Version 7.2
 # Run only in the disposable Windows job in ci.yml. Never install on a developer's PC.
 [CmdletBinding()]
-param()
+param([switch]$FromRelease)
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 if (-not $IsWindows -or $env:GITHUB_ACTIONS -cne 'true' -or
@@ -111,6 +111,55 @@ function Remove-Candidate([string]$directory, [string]$preserve = '') {
     Write-Host 'PASS removed directory, uninstall registration and shortcuts, retained user data'
 }
 
+
+function Invoke-UpgradeProfile([string]$mode) {
+    node (Join-Path $PSScriptRoot 'check-installed-mcp.cjs') $mode
+    if ($LASTEXITCODE -ne 0) { throw "Upgrade profile check failed: $mode" }
+}
+
+function Test-ReleaseUpgrade {
+    # Match the immutable digest recorded in docs/release-evidence/v1.0.7/windows-smoke.md.
+    $baseline = Join-Path $env:RUNNER_TEMP 'VoxAvatar-baseline-1.0.7.exe'
+    if (Test-Path -LiteralPath $baseline) { throw 'Expected a new release download.' }
+    $uri = 'https://github.com/SanHsien/voxavatar/releases/download/v1.0.7/VoxAvatar-1.0.7-windows-x64-setup.exe'
+    Invoke-WebRequest -Uri $uri -OutFile $baseline -TimeoutSec 180 -MaximumRetryCount 0
+    $digest = (Get-FileHash -LiteralPath $baseline -Algorithm SHA256).Hash
+    if ((Get-Item -LiteralPath $baseline).Length -ne 190029919 -or
+        $digest -ine '830d577ed34aa803887c3f8f21d18a81610bf751ad8c4b94b84b7ded86c7e82a') {
+        throw 'Release installer does not match the v1.0.7 evidence.'
+    }
+    Write-Host "PASS v1.0.7 release installer SHA256 $digest"
+    Invoke-Setup $baseline '/S /currentuser'
+    $entry = @(Get-AppRegistration)
+    if ($entry.Count -ne 1 -or $entry[0].GetValue('DisplayVersion') -ne '1.0.7' -or (Get-AppProcess)) {
+        throw 'Expected a stopped v1.0.7 installation.'
+    }
+    $archive = Join-Path $defaultDir 'resources\app.asar'
+    $exe = Join-Path $defaultDir 'VoxAvatar.exe'
+    $oldArchive = (Get-FileHash -LiteralPath $archive).Hash
+    $oldExe = (Get-FileHash -LiteralPath $exe).Hash
+    [void][IO.Directory]::CreateDirectory($data)
+    Invoke-UpgradeProfile '--seed-upgrade'
+    Set-Content -LiteralPath $marker -Value $runId -NoNewline
+    Start-Candidate $defaultDir
+    Invoke-UpgradeProfile '--verify-upgrade'
+    Write-Host 'PASS v1.0.7 recognized the imported model and custom action profile'
+
+    # Both builds currently report 1.0.7. Require actual binary replacement.
+    Install-Candidate $defaultDir
+    if ((Get-FileHash -LiteralPath $archive).Hash -ceq $oldArchive -or
+        (Get-FileHash -LiteralPath $exe).Hash -ceq $oldExe) {
+        throw 'Expected both Electron and app.asar to change during the upgrade.'
+    }
+    Assert-Marker
+    Start-Candidate $defaultDir
+    Invoke-UpgradeProfile '--verify-upgrade'
+    Write-Host 'PASS candidate replaced both binaries and loaded the upgraded profile'
+    Remove-Candidate $defaultDir
+    Invoke-UpgradeProfile '--verify-retained'
+    Write-Host 'PASS retained settings and imported assets after removal'
+}
+
 foreach ($path in @($scheme, $data, $defaultDir, $customDir) + $shortcuts) {
     if (Test-Path -LiteralPath $path) { throw 'Expected a clean disposable runner.' }
 }
@@ -119,6 +168,10 @@ if ((Get-AppRegistration) -or (Get-AppProcess) -or
     throw 'An existing installation, process or listener was detected.'
 }
 Write-Host "Installer SHA256 $((Get-FileHash -LiteralPath $setup).Hash)"
+if ($FromRelease) {
+    Test-ReleaseUpgrade
+    return
+}
 Install-Candidate $defaultDir
 Start-Candidate $defaultDir
 Set-Content -LiteralPath $marker -Value $runId -NoNewline

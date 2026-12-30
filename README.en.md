@@ -102,7 +102,7 @@ npm run check
 
 `npm run check` covers lint, Markdown checks, Node and renderer tests, the asset contract, dependency audit, and a production build. For C++ listener or Windows installer work, follow [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) and [docs/RELEASING.md](docs/RELEASING.md) for the additional native and release gates.
 
-Maintainers can run `gh workflow run ci.yml --repo SanHsien/voxavatar --ref main` to check installation, MCP, protocol handling and removal on a disposable Windows runner. This does not publish a release. See [release checks](docs/RELEASING.md).
+Maintainers can run `gh workflow run ci.yml --repo SanHsien/voxavatar --ref main` to check installation, MCP, protocol handling and removal on a disposable Windows runner. This does not publish a release. See [release checks](docs/RELEASING.md). Add `-f upgrade_v107=true` for a separate upgrade from the official v1.0.7 installer. This checks the imported model, custom action and saved settings.
 
 ## Documentation
 

@@ -18,6 +18,20 @@ async function checkInstalledApp() {
   assert.equal(env.GITHUB_EVENT_NAME, "workflow_dispatch");
   assert.equal(env.VOX_SMOKE_RUNNER, "github-hosted");
 
+  const mode = process.argv[2];
+  const upgrading = mode === "--verify-upgrade";
+  if (mode) {
+    const { seedProfile, verifyProfile } = require("./windows-upgrade-profile.cjs");
+    const profile = require("node:path").join(env.APPDATA, "VoxAvatar");
+    if (mode === "--seed-upgrade") {
+      seedProfile(profile);
+      return;
+    }
+    assert.ok(upgrading || mode === "--verify-retained", "Unknown profile check");
+    verifyProfile(profile);
+    if (!upgrading) return;
+  }
+
   const client = new Client({ name: "voxavatar-ci", version: "1.0.0" });
   const transport = new StreamableHTTPClientTransport(
     new URL("http://127.0.0.1:47831/mcp"),
@@ -49,6 +63,11 @@ async function checkInstalledApp() {
     assert.equal(status.mcp_show_message_enabled, false);
     assert.equal(status.windowVisible, false);
     console.log("PASS installed MCP with six tools, configured model and", catalog.count, "actions");
+    if (upgrading) {
+      require("./windows-upgrade-profile.cjs").verifyCatalog(catalog.animations);
+      console.log("PASS installed MCP exposes one playable upgrade-check action");
+      return;
+    }
     for (const [action, expected] of [["show", true], ["hide", false], ["toggle", true]]) {
       execFileSync("pwsh.exe", [
         "-NoProfile",

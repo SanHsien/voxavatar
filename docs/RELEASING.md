@@ -137,6 +137,19 @@ gh workflow run ci.yml --repo SanHsien/voxavatar --ref main
 - 核對程式關閉及執行中的同版本靜默覆蓋安裝、預設與含空白路徑的移除、測試資料保留，以及第三方加參數的 protocol 註冊不會被誤刪。移除結果依檔案、登錄和程序的最終狀態判斷。
 - 若失敗，從最後通過的 `PASS` 訊息定位步驟。保留該次提交、run 網址與安裝檔 SHA-256，修復後在全新的 runner 驗證。桌面版的互動安裝、跨版本升級、實體音效、DPI、SmartScreen、系統匣與實際畫面仍按下方清單驗收。
 
+### 從正式 v1.0.7 升級
+
+若要測試舊版資料能否帶到目前 `main`，執行下列獨立案例。等同一分支的 CI 跑完再啟動，避免取消執行中的檢查。
+
+```powershell
+gh workflow run ci.yml --repo SanHsien/voxavatar --ref main -f upgrade_v107=true
+```
+
+1. 在全新 Windows runner 下載本庫的 v1.0.7 安裝檔。安裝前須符合[發行紀錄](release-evidence/v1.0.7/windows-smoke.md)的位元組數及 SHA-256。若檔案遭撤回或不符，停止並查核來源。
+2. 只在空白設定目錄使用內建的 VRM、VRMA 建立合成匯入資料、選定角色並改變大小。啟動正式版，以 MCP 確認動作目錄有且只有一個 `upgrade-check`。
+3. 在正式版執行中靜默覆裝。產品版本號可能相同，必須確認 `VoxAvatar.exe` 與 `app.asar` 都已換新，安裝後的程式、封裝及原生 helper 也須符合這次的建置輸出。重新啟動後核對 MCP 動作、預設角色、大小和兩份匯入檔的雜湊。
+4. 一般移除後再次核對保留的模型、動作和設定。這個案例只測靜默覆裝與資料保留，互動安裝及實際桌面行為依下列清單另驗。
+
 ### Protocol 移除與升級重驗
 
 使用包含 `build/installer.nsh` 修正的新建安裝檔，記錄 SHA-256；不能沿用原候選檔。

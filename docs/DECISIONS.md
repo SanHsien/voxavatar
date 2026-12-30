@@ -1,8 +1,16 @@
 # VoxAvatar 現行決策
 
-最後修訂：2026-11-21
+最後修訂：2026-12-30
 
 本檔只保留仍影響實作的取捨，不重述版本歷史、操作步驟或路線圖。歷史見 [`CHANGELOG.md`](../CHANGELOG.md)，未來工作與現況見 [`ROADMAP.md`](../ROADMAP.md)，具體發行流程見 [`RELEASING.md`](RELEASING.md)。
+
+## 2026-12-30 Windows 打包依賴與實機驗收範圍
+
+`23605b998a` 延續既有 `tar: ^8.0.2` 覆寫。用鎖檔原本的 8.1.5 跑 `npm audit` 時，7 筆結果都在打包工具的同一條依賴鏈。只更新 `node_modules/tar` 的版本、下載位置與完整性值到 8.1.12，保留 Electron 45.8.2 和 electron-builder 26.18.1。新鎖檔乾淨安裝後，`npm audit` 回報 0 筆。
+
+`npm run check` 通過 412 項 Node 與 161 項 renderer 測試，另通過 `npm run assets:release`、原生 helper 自測與 `npm run dist:windows`。本機 x64 NSIS 候選檔 `VoxAvatar-1.0.7-windows-x64-setup.exe` 共 191,439,192 bytes，SHA-256 為 `44cdbd36373703fda98b91994a8f089b51637a36e8a0f035ab8639655bfb2951`。PE 檢查工具和 PowerShell 都回報 `NotSigned`。
+
+這是本機驗收用的未簽署建置，與已發行的 v1.0.7 是不同檔案。未安裝、未上傳。正式發版時仍要對當次產物依 [Windows 實機驗收](RELEASING.md) 確認安裝與升級、系統匣、桌面互動、音效和移除流程。
 
 ## 2026-12-28：three r187 未經桌面實測就進了 main，補上攔截
 

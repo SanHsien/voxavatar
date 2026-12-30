@@ -11,7 +11,13 @@
 - 靜默安裝後比對程式檔、登錄與 loopback 行程歸屬，檢查健康狀態、6 個 MCP 工具、模型和 12 個動作。實際呼叫 `show`、`hide`、`toggle`，逐次讀回視窗狀態。
 - 同版本在程式關閉與執行時均可覆裝，執行中可移除。另驗含空格的安裝路徑。移除後確認目錄、捷徑與移除登錄已清除，測試用資料保留，其他程式接手的協定登錄也保留。
 
-實體滑鼠、音訊、DPI、正式版升級與 SmartScreen 仍由[發行驗收](RELEASING.md)處理。這次未上傳安裝檔，未動用維護者電腦的安裝或個人設定。
+**正式 v1.0.7 升級。** 2026-12-30 的 `2971092f16` 新增選用的[實際覆裝驗收](https://github.com/SanHsien/voxavatar/actions/runs/52763664939/job/163310517953)。正式版和候選檔的產品版本都是 1.0.7，鎖檔中的 Electron 版本分別為 44.5.1 與 45.8.2。驗收必須同時證明程式已替換、資料可持續使用。
+
+- 安裝前核對[舊版發行紀錄](release-evidence/v1.0.7/windows-smoke.md)的大小與 SHA-256。候選安裝檔由同一台拋棄式 Windows 主機另行建置，SHA-256 為 `de05922345e4ef5d542abd68c436c28c1caf955ac33bd4f7212da2b3240605b8`。
+- 以內建樣本建立一份合成設定。正式版執行中靜默覆裝後，`VoxAvatar.exe` 和 `resources/app.asar` 的雜湊都已改變，兩者與原生 helper 逐檔符合候選建置。通訊協定和本機服務檢查通過。
+- 升級前後各有 6 個 MCP 工具和 13 個可用動作，`upgrade-check` 各出現一次。實際啟動新版及一般移除後，預設角色仍指向匯入模型，大小保留 1.25，兩份匯入檔均與樣本逐位元相符。
+
+這次驗收涵蓋從正式版升級至同產品版本號的候選檔。互動安裝、實體滑鼠、音訊、DPI 與 SmartScreen 仍由[發行驗收](RELEASING.md)處理。這次未上傳安裝檔，未動用維護者電腦的安裝或個人設定。
 
 **本機候選檔來自 `cb546b2281`。** GitHub 的 [tar 公告](https://github.com/advisories/GHSA-q375-c72j-q2hj) 與 [minimatch 公告](https://github.com/advisories/GHSA-p9q2-3w37-w9wr) 涵蓋上一份鎖檔的四筆版本，當時 `npm audit` 沒有列出這兩項。覆核時需同時比對 Dependabot。保留現有版本範圍，只更新 `tar` 8.1.12 至 8.2.3，並將 ESLint 與 TypeScript 工具使用的三個 `minimatch` 11.0.10 或 11.0.13 對齊已有的 11.0.27。沒有改動 Electron、應用程式版本或安裝設定。
 

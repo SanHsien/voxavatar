@@ -788,3 +788,9 @@ helper 的打包位置維持 `resources/native/win32/voxavatar-audio-listener.ex
 - 這兩個使用者只用 `minimatch`、`Minimatch` 兩個具名匯出，11 版都還有。
 - `npm run check` 通過（412＋161 項）；`electron-builder --win --dir` 實際打包成功。
 - 什麼時候移除：`electron-builder` 自己改用 `minimatch` 11。
+
+## 2026-12-30：減少不必要的 Actions 執行
+
+維護者有其他 repo 因為推送時執行太多流程而被 GitHub 停用 Actions。本 repo 改為：只改維護紀錄的推送不跑 CI，只改文件的推送不跑 CodeQL。PR、排程與手動執行不變，所以必過檢查不受影響。維護紀錄的連結由推送前的本機檢查把關。
+
+**重審條件**：文件類修改弄壞檢查卻沒被發現時。

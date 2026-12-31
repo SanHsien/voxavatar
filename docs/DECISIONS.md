@@ -43,6 +43,8 @@
 
 [第二次驗收](https://github.com/SanHsien/voxavatar/actions/runs/52944510850)在 `7f1901d593` 完成靜默測試，120 秒內沒有辨認到可點擊的按鈕。改依 [electron-builder 的 NSIS 範本](https://github.com/electron-userland/electron-builder/blob/master/packages/app-builder-lib/templates/nsis/multiUserUi.nsh)（MIT，感謝原作者）的控制項編號 1 定位按鈕。自行以 [GetDlgItem](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getdlgitem) 查詢控制項，逐次核對視窗類別、程序、可見與啟用狀態、文字和授權頁，再透過 UI Automation 操作。
 
+[第三次驗收](https://github.com/SanHsien/voxavatar/actions/runs/52946302201)在 `6c6e711753` 辨認到原生對話框，跨介面核對按鈕時停止，未點擊。改由同一 Win32 控制代碼完成定位與 [BM_CLICK](https://learn.microsoft.com/en-us/windows/win32/controls/bm-click) 操作。執行前再次確認對話框與按鈕屬於安裝程序、文字相符、控制項可見且啟用。UI Automation 仍負責檢查授權頁。
+
 - 在 GitHub 提供的全新 Windows 主機上，手動選擇 `interactive_installer=true` 才會執行。它與從 v1.0.7 升級的測試互斥。
 - 沿用靜默安裝測試，核對其保留的另一個通訊協定命令。再用同一份候選檔啟動安裝精靈，限定本次程序，拒絕代為接受授權條款。移除後還原測試命令。
 - 離線檢查涵蓋啟動參數、工作流程和程序清單為空的情況。Windows 主機實跑結果另記，實體滑鼠、DPI、音訊和 SmartScreen 仍按發行清單驗收。

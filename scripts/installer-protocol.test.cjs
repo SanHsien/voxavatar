@@ -67,6 +67,10 @@ test("NSIS dialog helper compiles and accepts only known English actions", {
     $type = [regex]::Match($source, '(?s)Add-Type -TypeDefinition @"(.*?)"@')
     Add-Type -TypeDefinition $type.Groups[1].Value
     if ([WizardDialog]::Primary([IntPtr]::Zero, $PID) -ne [IntPtr]::Zero) { throw "Missing window accepted" }
+    $blocked = $false
+    try { [WizardDialog]::Click([IntPtr]::Zero, $PID, [IntPtr]::Zero, "Install") }
+    catch { $blocked = $true }
+    if (!$blocked) { throw "An invalid action was allowed" }
     $ast = [scriptblock]::Create($source).Ast
     $action = $ast.Find({param($n) $n -is [Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Get-WizardAction'}, $false)
     . ([scriptblock]::Create($action.Extent.Text))

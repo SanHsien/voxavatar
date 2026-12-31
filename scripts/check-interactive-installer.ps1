@@ -130,6 +130,14 @@ public static class WizardDialog {
         if (owner != process || GetClassName(button, cls, 64) == 0 || cls.ToString() != "Button") return IntPtr.Zero;
         return button;
     }
+    [DllImport("user32.dll", EntryPoint = "PostMessageW")]
+    static extern bool PostMessage(IntPtr window, uint message, UIntPtr wParam, IntPtr lParam);
+    public static void Click(IntPtr dialog, uint process, IntPtr button, string caption) {
+        if (button == IntPtr.Zero || Primary(dialog, process) != button || Caption(button) != caption)
+            throw new InvalidOperationException("Wizard changed before invocation; no click.");
+        if (!PostMessage(button, 0x00F5, UIntPtr.Zero, IntPtr.Zero)) // BM_CLICK
+            throw new InvalidOperationException("The NSIS button did not accept the request.");
+    }
     public static string Caption(IntPtr button) {
         var text = new StringBuilder(96);
         UIntPtr count;
@@ -174,14 +182,11 @@ function Get-KnownButton([System.Diagnostics.Process]$process, $window) {
     if ($control -eq [IntPtr]::Zero) { return $null }
     $caption = [WizardDialog]::Caption($control)
     $action = Get-WizardAction $caption
-    $element = [System.Windows.Automation.AutomationElement]::FromHandle($control)
-    if ($element.Current.ProcessId -ne $process.Id -or
-        $element.Current.ControlType -ne [System.Windows.Automation.ControlType]::Button -or
-        [WizardDialog]::Primary($handle, $process.Id) -ne $control -or
+    if ([WizardDialog]::Primary($handle, $process.Id) -ne $control -or
         [WizardDialog]::Caption($control) -cne $caption) {
-        throw 'Installer action changed during inspection. No click.'
+        throw 'Native installer action changed. No click.'
     }
-    return [pscustomobject]@{ Action = $action; Name = $caption; Element = $element }
+    return [pscustomobject]@{ Action = $action; Name = $caption; Control = $control; Dialog = $handle }
 }
 
 function Assert-InstalledArtifacts {
@@ -305,7 +310,8 @@ while (-not $finished) {
         ($button.Action -eq 'Finish' -and ($actions.Count -eq 0 -or $actions[-1] -notlike 'Install:*'))) {
         throw 'Unexpected installer page sequence.'
     }
-    $button.Element.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    Assert-NoAgreementPage $window
+    [WizardDialog]::Click($button.Dialog, $installer.Id, $button.Control, $button.Name)
     $actions.Add("$($button.Action):$($button.Name)")
     Write-Host "Invoked wizard action $($button.Action)"
     if ($button.Action -eq 'Finish') { $finished = $true }

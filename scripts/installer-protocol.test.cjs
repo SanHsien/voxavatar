@@ -58,12 +58,39 @@ test("Windows UI Automation selectors exist before starting the installer", {
   `], { cwd: root, windowsHide: true, stdio: "pipe" });
 });
 
+test("NSIS dialog helper compiles and accepts only known English actions", {
+  skip: process.platform !== "win32",
+}, () => {
+  execFileSync("pwsh", ["-NoProfile", "-NonInteractive", "-Command", String.raw`
+    $ErrorActionPreference = "Stop"
+    $source = Get-Content -LiteralPath scripts/check-interactive-installer.ps1 -Raw
+    $type = [regex]::Match($source, '(?s)Add-Type -TypeDefinition @"(.*?)"@')
+    Add-Type -TypeDefinition $type.Groups[1].Value
+    if ([WizardDialog]::Primary([IntPtr]::Zero, $PID) -ne [IntPtr]::Zero) { throw "Missing window accepted" }
+    $ast = [scriptblock]::Create($source).Ast
+    $action = $ast.Find({param($n) $n -is [Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Get-WizardAction'}, $false)
+    . ([scriptblock]::Create($action.Extent.Text))
+    foreach ($pair in @(@('&Next >','Next'),@('Next','Next'),@('&Install','Install'),@('&Finish','Finish'))) {
+      if ((Get-WizardAction $pair[0]) -cne $pair[1]) { throw "Incorrect wizard action" }
+    }
+    foreach ($name in @('I agree','Accept','Yes','Install for everyone','Run','Cancel','')) {
+      $rejected = $false
+      try { Get-WizardAction $name } catch { $rejected = $true }
+      if (!$rejected) { throw "Unexpected wizard action allowed" }
+    }
+  `], { cwd: root, windowsHide: true, stdio: "pipe" });
+});
+
 test("interactive installer automation launches the candidate without silent arguments", () => {
   const script = readInteractiveScript();
   assert.match(script, /Start-Process -FilePath \$setup -PassThru/u);
   assert.doesNotMatch(script, /Start-Process -FilePath \$setup -ArgumentList/u);
   assert.match(script, /MainWindowHandle/u);
-  for (const action of ['Next', 'Install', 'Finish']) assert.ok(script.includes("Action = '" + action + "'"));
+  assert.match(script, /GetDlgItem\(dialog, 1\)/u);
+  assert.match(script, /GetWindowThreadProcessId\(button, out owner\)/u);
+  assert.match(script, /IsWindowVisible\(button\)/u);
+  assert.match(script, /IsWindowEnabled\(button\)/u);
+  assert.doesNotMatch(script, /Current\.IsOffscreen/u);
   assert.match(script, /Assert-NoAgreementPage \$window/u);
   assert.match(script, /--different-owner/u);
   assert.match(script, /Assert-Protocol \$originalProtocolCommand/u);

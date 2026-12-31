@@ -103,13 +103,44 @@ function Get-InstallerWindow([System.Diagnostics.Process]$process) {
     $window
 }
 
-function Get-VisibleButtons([System.Windows.Automation.AutomationElement]$window) {
-    $condition = [System.Windows.Automation.PropertyCondition]::new(
-        [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
-        [System.Windows.Automation.ControlType]::Button)
-    @($window.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condition)) |
-        Where-Object { -not $_.Current.IsOffscreen }
+# NSIS uses control 1 on the parent dialog for Next, Install and Finish.
+# Off-screen UIA results on a runner do not establish Win32 visibility.
+Add-Type -TypeDefinition @"
+using System;
+using System.Text;
+using System.Runtime.InteropServices;
+public static class WizardDialog {
+    [DllImport("user32.dll")] static extern IntPtr GetDlgItem(IntPtr dialog, int id);
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window, out uint pid);
+    [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr window);
+    [DllImport("user32.dll")] static extern bool IsWindowEnabled(IntPtr window);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    static extern int GetClassName(IntPtr window, StringBuilder text, int length);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    static extern IntPtr SendMessageTimeout(IntPtr window, uint msg, UIntPtr length, StringBuilder text, uint flags, uint ms, out UIntPtr result);
+    public static IntPtr Primary(IntPtr dialog, uint process) {
+        uint owner;
+        GetWindowThreadProcessId(dialog, out owner);
+        if (owner != process || !IsWindowVisible(dialog) || !IsWindowEnabled(dialog)) return IntPtr.Zero;
+        var cls = new StringBuilder(64);
+        if (GetClassName(dialog, cls, 64) == 0 || cls.ToString() != "#32770") return IntPtr.Zero;
+        var button = GetDlgItem(dialog, 1);
+        if (button == IntPtr.Zero || !IsWindowVisible(button) || !IsWindowEnabled(button)) return IntPtr.Zero;
+        GetWindowThreadProcessId(button, out owner);
+        if (owner != process || GetClassName(button, cls, 64) == 0 || cls.ToString() != "Button") return IntPtr.Zero;
+        return button;
+    }
+    public static string Caption(IntPtr button) {
+        var text = new StringBuilder(96);
+        UIntPtr count;
+        // WM_GETTEXT with SMTO_ABORTIFHUNG. No unbounded cross-process waits.
+        if (SendMessageTimeout(button, 13, (UIntPtr)96, text, 2, 1500, out count) == IntPtr.Zero)
+            throw new InvalidOperationException("Unable to read the wizard button.");
+        if (count.ToUInt64() >= 95) throw new InvalidOperationException("Unexpected wizard caption length.");
+        return text.ToString();
+    }
 }
+"@
 
 function Assert-NoAgreementPage([System.Windows.Automation.AutomationElement]$window) {
     $elements = @($window.FindAll(
@@ -122,30 +153,35 @@ function Assert-NoAgreementPage([System.Windows.Automation.AutomationElement]$wi
     }
 }
 
-function Get-KnownButton([System.Windows.Automation.AutomationElement[]]$buttons) {
-    $known = @(
-        [pscustomobject]@{ Action = 'Next'; Names = @('&Next >', 'Next >', '&Next', 'Next') },
-        [pscustomobject]@{ Action = 'Install'; Names = @('&Install', 'Install') },
-        [pscustomobject]@{ Action = 'Finish'; Names = @('&Finish', 'Finish') }
-    )
-    $choices = [System.Collections.Generic.List[object]]::new()
-    foreach ($button in $buttons) {
-        $name = $button.Current.Name
-        foreach ($candidate in $known) {
-            if ($candidate.Names -contains $name -and $button.Current.IsEnabled) {
-                $choices.Add([pscustomobject]@{
-                    Action = $candidate.Action
-                    Name = $name
-                    Element = $button
-                })
-            }
-        }
+function Get-WizardAction([string]$caption) {
+    $name = ($caption -replace '&', '').Trim()
+    switch -CaseSensitive ($name) {
+        'Next >' { return 'Next' }
+        'Next' { return 'Next' }
+        'Install' { return 'Install' }
+        'Finish' { return 'Finish' }
+        default { throw "Unrecognized primary button. No click: $name" }
     }
-    if ($choices.Count -gt 1) {
-        throw "More than one known installer action was enabled: $(($choices | ForEach-Object { $_.Name }) -join ', ')"
+}
+
+function Get-KnownButton([System.Diagnostics.Process]$process, $window) {
+    $handle = $process.MainWindowHandle
+    if ($window.Current.NativeWindowHandle -ne $handle.ToInt64() -or
+        $window.Current.ProcessId -ne $process.Id -or $window.Current.Name -notmatch 'VoxAvatar') {
+        throw 'Unexpected installer window. No click.'
     }
-    if ($choices.Count -eq 1) { return $choices[0] }
-    return $null
+    $control = [WizardDialog]::Primary($handle, $process.Id)
+    if ($control -eq [IntPtr]::Zero) { return $null }
+    $caption = [WizardDialog]::Caption($control)
+    $action = Get-WizardAction $caption
+    $element = [System.Windows.Automation.AutomationElement]::FromHandle($control)
+    if ($element.Current.ProcessId -ne $process.Id -or
+        $element.Current.ControlType -ne [System.Windows.Automation.ControlType]::Button -or
+        [WizardDialog]::Primary($handle, $process.Id) -ne $control -or
+        [WizardDialog]::Caption($control) -cne $caption) {
+        throw 'Installer action changed during inspection. No click.'
+    }
+    return [pscustomobject]@{ Action = $action; Name = $caption; Element = $element }
 }
 
 function Assert-InstalledArtifacts {
@@ -240,10 +276,11 @@ Write-Host "Installer SHA256 $((Get-FileHash -LiteralPath $setup -Algorithm SHA2
 $installer = Start-Process -FilePath $setup -PassThru
 $actions = [System.Collections.Generic.List[string]]::new()
 $finished = $false
+$sawDialog = $false
 $deadline = [DateTimeOffset]::UtcNow.AddSeconds(120)
 while (-not $finished) {
     if ([DateTimeOffset]::UtcNow -gt $deadline) {
-        throw 'Interactive installer did not reach a known completion button within 120 seconds.'
+        throw "Wizard timed out after 120 seconds. PID window found: $sawDialog. Actions: $($actions.Count)."
     }
     if ($installer.HasExited) {
         throw "Interactive installer exited before Finish with code $($installer.ExitCode)."
@@ -253,8 +290,12 @@ while (-not $finished) {
         Start-Sleep -Milliseconds 500
         continue
     }
+    if (!$sawDialog) {
+        Write-Host "Installer dialog class $($window.Current.ClassName), PID verified"
+        $sawDialog = $true
+    }
     Assert-NoAgreementPage $window
-    $button = Get-KnownButton (Get-VisibleButtons $window)
+    $button = Get-KnownButton $installer $window
     if ($null -eq $button) {
         Start-Sleep -Milliseconds 350
         continue

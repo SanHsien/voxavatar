@@ -114,7 +114,7 @@ function Get-VisibleButtons([System.Windows.Automation.AutomationElement]$window
 function Assert-NoAgreementPage([System.Windows.Automation.AutomationElement]$window) {
     $elements = @($window.FindAll(
         [System.Windows.Automation.TreeScope]::Descendants,
-        [System.Windows.Automation.AutomationElement]::TrueCondition))
+        [System.Windows.Automation.Condition]::TrueCondition))
     $names = @($elements | ForEach-Object { $_.Current.Name } | Where-Object { $_ })
     $agreement = @($names | Where-Object { $_ -match '(?i)(license|licence|eula|terms|accept|agree)' })
     if ($agreement.Count -gt 0) {

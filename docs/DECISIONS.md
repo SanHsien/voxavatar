@@ -39,6 +39,8 @@
 
 ## 2026-12-31 Windows 安裝精靈測試
 
+[首次隔離驗收](https://github.com/SanHsien/voxavatar/actions/runs/52943138043)在 `dcde360813` 通過安裝包與靜默安裝檢查，讀取精靈按鈕前因 `AutomationElement.TrueCondition` 不存在而停止。Windows 回歸測試重現同一錯誤，改用 `Condition.TrueCondition` 後通過。測試以反射核對腳本使用的 UI Automation 成員，不啟動安裝程式。
+
 - 在 GitHub 提供的全新 Windows 主機上，手動選擇 `interactive_installer=true` 才會執行。它與從 v1.0.7 升級的測試互斥。
 - 沿用靜默安裝測試，核對其保留的另一個通訊協定命令。再用同一份候選檔啟動安裝精靈，限定本次程序，拒絕代為接受授權條款。移除後還原測試命令。
 - 離線檢查涵蓋啟動參數、工作流程和程序清單為空的情況。Windows 主機實跑結果另記，實體滑鼠、DPI、音訊和 SmartScreen 仍按發行清單驗收。

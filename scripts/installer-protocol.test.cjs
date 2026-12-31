@@ -1,6 +1,7 @@
 "use strict";
 
 const assert = require("node:assert/strict");
+const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
@@ -34,6 +35,27 @@ test("interactive installer exercise is an opt-in fresh-runner branch", () => {
   assert.match(workflow, /interactive_installer cannot be combined with upgrade_v107/u);
   assert.match(workflow, /check-interactive-installer\.ps1/u);
   assert.match(workflow, /runner\.environment == 'github-hosted'/u);
+});
+
+test("Windows UI Automation selectors exist before starting the installer", {
+  skip: process.platform !== "win32",
+}, () => {
+  // Resolve only public names. Never invoke the installer or a UI action from this test.
+  execFileSync("pwsh", ["-NoProfile", "-NonInteractive", "-Command", String.raw`
+    $ErrorActionPreference = "Stop"
+    Add-Type -AssemblyName UIAutomationClient
+    Add-Type -AssemblyName UIAutomationTypes
+    $source = Get-Content -LiteralPath scripts/check-interactive-installer.ps1 -Raw
+    $seen = [regex]::Matches($source, '\[(System\.Windows\.Automation\.\w+)\]::(\w+)')
+    if (!$seen.Count) { throw "No UI selectors to verify" }
+    foreach ($item in $seen) {
+      $type = [type]$item.Groups[1].Value
+      $member = $item.Groups[2].Value
+      if ($member -ne "new" -and !$type.GetMember($member, [Reflection.BindingFlags]"Static, Public, FlattenHierarchy").Length) {
+        throw "Missing UI Automation member $($type.Name).$member"
+      }
+    }
+  `], { cwd: root, windowsHide: true, stdio: "pipe" });
 });
 
 test("interactive installer automation launches the candidate without silent arguments", () => {

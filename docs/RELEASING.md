@@ -135,7 +135,26 @@ gh workflow run ci.yml --repo SanHsien/voxavatar --ref main
 - 先確認無既有安裝、設定、通訊協定和執行中的程式，再檢查安裝的三個檔案雜湊、卸載資訊、啟動前後的 URI 註冊，以及 `/health` 的 loopback 位址和程序。
 - 透過 MCP 核對六個工具、模型設定和動作目錄。依序送出 `show`、`hide`、`toggle`，讀回每次的視窗狀態。測試不傳訊息、不擷取音訊或畫面。
 - 核對程式關閉及執行中的同版本靜默覆蓋安裝、預設與含空白路徑的移除、測試資料保留，以及第三方加參數的 protocol 註冊不會被誤刪。移除結果依檔案、登錄和程序的最終狀態判斷。
-- 若失敗，從最後通過的 `PASS` 訊息定位步驟。保留該次提交、run 網址與安裝檔 SHA-256，修復後在全新的 runner 驗證。桌面版的互動安裝、跨版本升級、實體音效、DPI、SmartScreen、系統匣與實際畫面仍按下方清單驗收。
+- 若失敗，從最後通過的 `PASS` 訊息定位步驟。保留該次提交、run 網址與安裝檔 SHA-256，修復後在全新的 runner 驗證。非靜默 NSIS wizard 的 opt-in runner 驗收見下節；實體滑鼠、跨版本升級、實體音效、DPI、SmartScreen、系統匣與實際畫面仍按下方清單驗收。
+
+#### 手動驗證安裝精靈
+
+在 GitHub 提供的全新 Windows 主機執行，限 `SanHsien/voxavatar` 的 `main`。預設僅跑靜默安裝測試。要加測 NSIS 安裝精靈，執行下列指令。
+
+```powershell
+gh workflow run ci.yml --repo SanHsien/voxavatar --ref main -f upgrade_v107=false -f interactive_installer=true
+```
+
+兩個選項同時啟用會在打包前失敗。靜默測試通過後，腳本用同一份候選檔啟動精靈，不帶 `/S`。它只在該程序的視窗按 `Next`、`Install` 和 `Finish`。遇到授權條款、UAC、SmartScreen、無法辨識的操作或逾時就停止，請檢查失敗步驟。
+
+請在工作紀錄中確認以下結果。
+
+- `PASS interactive NSIS wizard buttons` 包含 `Install` 與 `Finish`。
+- `PASS interactive installation artifacts` 確認三個檔案的雜湊、通訊協定與使用者層級的移除登錄值。
+- `PASS product launched` 確認已安裝的程式擁有本機連接埠且健康檢查通過。
+- `PASS interactive installation removed cleanly` 與 `PASS restored` 確認移除後保留測試資料並還原測試命令。
+
+實體滑鼠、SmartScreen、DPI、音訊和系統匣另按實機清單驗收。
 
 ### 從正式 v1.0.7 升級
 

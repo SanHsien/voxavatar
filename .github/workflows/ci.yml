@@ -15,6 +15,10 @@ on:
         description: "Upgrade the official v1.0.7 installation instead of testing a fresh install"
         type: boolean
         default: false
+      interactive_installer:
+        description: "Exercise the non-silent NSIS wizard on a fresh GitHub-hosted Windows main runner (incompatible with upgrade_v107)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -41,6 +45,23 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Validate installer exercise inputs
+        if: github.event_name == 'workflow_dispatch' && (inputs.interactive_installer || inputs.upgrade_v107)
+        shell: pwsh
+        env:
+          VOX_TEST_UPGRADE: ${{ inputs.upgrade_v107 }}
+          VOX_TEST_INTERACTIVE: ${{ inputs.interactive_installer }}
+          VOX_SMOKE_RUNNER: ${{ runner.environment }}
+        run: |
+          if ($env:GITHUB_REPOSITORY -ine 'SanHsien/voxavatar' -or
+              $env:GITHUB_REF -cne 'refs/heads/main' -or
+              $env:VOX_SMOKE_RUNNER -cne 'github-hosted') {
+            throw 'Installer exercises are restricted to the existing GitHub-hosted Windows main-runner guard.'
+          }
+          if ($env:VOX_TEST_INTERACTIVE -ieq 'true' -and $env:VOX_TEST_UPGRADE -ieq 'true') {
+            throw 'interactive_installer cannot be combined with upgrade_v107.'
+          }
 
       - name: Lint
         run: npm run lint
@@ -79,3 +100,13 @@ jobs:
           & .\node_modules\.bin\electron-builder.cmd --win nsis --publish never
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           .\scripts\check-installed-windows.ps1 -FromRelease:($env:VOX_TEST_UPGRADE -eq 'true')
+
+      - name: Exercise the non-silent NSIS installer wizard
+        if: github.event_name == 'workflow_dispatch' && github.repository == 'SanHsien/voxavatar' && github.ref == 'refs/heads/main' && runner.environment == 'github-hosted' && inputs.interactive_installer
+        shell: pwsh
+        timeout-minutes: 10
+        env:
+          VOX_TEST_UPGRADE: ${{ inputs.upgrade_v107 }}
+          VOX_TEST_INTERACTIVE: ${{ inputs.interactive_installer }}
+          VOX_SMOKE_RUNNER: ${{ runner.environment }}
+        run: .\scripts\check-interactive-installer.ps1

@@ -7,6 +7,8 @@ const test = require("node:test");
 
 const root = path.join(__dirname, "..");
 const readHook = () => fs.readFileSync(path.join(root, "build/installer.nsh"), "utf8");
+const readWorkflow = () => fs.readFileSync(path.join(root, ".github/workflows/ci.yml"), "utf8");
+const readInteractiveScript = () => fs.readFileSync(path.join(root, "scripts/check-interactive-installer.ps1"), "utf8");
 const macro = (name) => {
   const match = readHook().match(new RegExp("!macro " + name + "\\s*\\n([\\s\\S]*?)!macroend", "u"));
   assert.ok(match, "missing " + name);
@@ -17,6 +19,34 @@ const macro = (name) => {
 test("NSIS includes the protocol cleanup hook in the shipped installer", () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
   assert.equal(pkg.build.nsis.include, "build/installer.nsh");
+});
+
+test("NSIS is configured as an interactive wizard", () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+  assert.equal(pkg.build.nsis.oneClick, false);
+  assert.equal(pkg.build.nsis.allowToChangeInstallationDirectory, true);
+});
+
+test("interactive installer exercise is an opt-in fresh-runner branch", () => {
+  const workflow = readWorkflow();
+  assert.match(workflow, /interactive_installer:\s*\n\s+description:[\s\S]*?\n\s+type:\s+boolean\s*\n\s+default:\s+false/u);
+  assert.match(workflow, /Validate installer exercise inputs/u);
+  assert.match(workflow, /interactive_installer cannot be combined with upgrade_v107/u);
+  assert.match(workflow, /check-interactive-installer\.ps1/u);
+  assert.match(workflow, /runner\.environment == 'github-hosted'/u);
+});
+
+test("interactive installer automation launches the candidate without silent arguments", () => {
+  const script = readInteractiveScript();
+  assert.match(script, /Start-Process -FilePath \$setup -PassThru/u);
+  assert.doesNotMatch(script, /Start-Process -FilePath \$setup -ArgumentList/u);
+  assert.match(script, /MainWindowHandle/u);
+  for (const action of ['Next', 'Install', 'Finish']) assert.ok(script.includes("Action = '" + action + "'"));
+  assert.match(script, /Assert-NoAgreementPage \$window/u);
+  assert.match(script, /--different-owner/u);
+  assert.match(script, /Assert-Protocol \$originalProtocolCommand/u);
+  assert.doesNotMatch(script, /(?<!@)\(Get-App(?:Registration|Process)\)\.Count/u);
+  assert.match(script, /VOX_TEST_UPGRADE/u);
 });
 
 test("uninstall deletes only the exact installed command and preserves registrations during upgrade", () => {

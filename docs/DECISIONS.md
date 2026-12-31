@@ -33,6 +33,10 @@
 
 這是本機驗收用的未簽署建置，與已發行的 v1.0.7 是不同檔案。未安裝、未上傳。正式發版時仍要對當次產物依 [Windows 實機驗收](RELEASING.md) 確認安裝與升級、系統匣、桌面互動、音效和移除流程。
 
+## 2026-12-31 Windows CI 依賴稽核
+
+[Windows 工作紀錄](https://github.com/SanHsien/voxavatar/actions/runs/52941585347)在 `487d8eadea` 回報 [GHSA-2xrw-5p2q-h55j](https://github.com/advisories/GHSA-2xrw-5p2q-h55j)。只更新鎖檔中 `js-yaml` 的版本、來源和完整性雜湊，從 4.3.2 升至 4.3.3。清空本次工作目錄的套件後依鎖檔安裝，確認實際安裝版本，再執行 `npm run check`。Node 測試 418 項、介面測試 161 項及建置均通過，依賴稽核為 0 項。
+
 ## 2026-12-31 Windows 安裝精靈測試
 
 - 在 GitHub 提供的全新 Windows 主機上，手動選擇 `interactive_installer=true` 才會執行。它與從 v1.0.7 升級的測試互斥。

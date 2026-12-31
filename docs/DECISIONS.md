@@ -37,7 +37,15 @@
 
 [Windows 工作紀錄](https://github.com/SanHsien/voxavatar/actions/runs/52941585347)在 `487d8eadea` 回報 [GHSA-2xrw-5p2q-h55j](https://github.com/advisories/GHSA-2xrw-5p2q-h55j)。只更新鎖檔中 `js-yaml` 的版本、來源和完整性雜湊，從 4.3.2 升至 4.3.3。清空本次工作目錄的套件後依鎖檔安裝，確認實際安裝版本，再執行 `npm run check`。Node 測試 418 項、介面測試 161 項及建置均通過，依賴稽核為 0 項。
 
+## 2026-12-31 Windows 相依套件更新（#11）
+
+這次在既有版本範圍內更新 `@pixiv/three-vrm` 與 `@pixiv/three-vrm-animation` 至 3.7.0、Electron 至 45.8.3、globals 至 17.15.1、typescript-eslint 至 8.79.0、Vite 至 8.4.6。Electron 安裝腳本與 45.8.2 相同，`allowScripts` 只允許目前鎖定的版本。全新安裝後檢查相依版本，保留已有審查理由的延後項目。`electron-builder` 已比 `latest` 標籤新，維持 26.18.1。
+
+本機已建置未簽署的 x64 候選檔，未安裝、未發行。下方驗收記錄只涵蓋當次建置。
+
 ## 2026-12-31 Windows 安裝精靈測試
+
+2026-12-31，`3a0dd2aeed` 的[安裝精靈驗收](https://github.com/SanHsien/voxavatar/actions/runs/52947792239/job/163929618676)在 GitHub 隔離的 Windows 主機通過。Electron 45.8.2 的候選檔透過原生按鈕依序完成 `Next`、`Install`、`Finish`。安裝檔案、通訊協定和移除登錄均相符，啟動後通過本機健康檢查。移除後仍保有測試資料，測試用通訊協定已還原。
 
 [首次隔離驗收](https://github.com/SanHsien/voxavatar/actions/runs/52943138043)在 `dcde360813` 通過安裝包與靜默安裝檢查，讀取精靈按鈕前因 `AutomationElement.TrueCondition` 不存在而停止。Windows 回歸測試重現同一錯誤，改用 `Condition.TrueCondition` 後通過。測試以反射核對腳本使用的 UI Automation 成員，不啟動安裝程式。
 
